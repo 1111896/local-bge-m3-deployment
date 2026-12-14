@@ -1,12 +1,11 @@
 import os
-import hmac
 import threading
 import time
 from pathlib import Path
 from typing import Any
 
 import numpy as np
-from fastapi import FastAPI, Header, HTTPException
+from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, ConfigDict
 
 
@@ -98,16 +97,7 @@ def health() -> dict[str, Any]:
 
 
 @app.post("/v1/embeddings")
-def embeddings(
-    request: EmbeddingRequest,
-    authorization: str = Header(default=""),
-) -> dict[str, Any]:
-    configured_key = os.getenv("EMBEDDING_API_KEY", "")
-    if not configured_key:
-        raise HTTPException(status_code=503, detail="Embedding API key is not configured.")
-    expected_authorization = f"Bearer {configured_key}"
-    if not hmac.compare_digest(authorization, expected_authorization):
-        raise HTTPException(status_code=401, detail="Invalid or missing bearer token.")
+def embeddings(request: EmbeddingRequest) -> dict[str, Any]:
     inputs = [request.input] if isinstance(request.input, str) else request.input
     if not inputs or len(inputs) > 256 or any(not isinstance(text, str) for text in inputs):
         raise HTTPException(status_code=400, detail="Invalid embedding input.")
