@@ -1,0 +1,12 @@
+.env
+models/
+__pycache__/
+*.py[cod]
+*.log
+
+# Public portfolio safety defaults
+.env
+models/
+__pycache__/
+*.py[cod]
+*.log

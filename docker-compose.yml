@@ -1,0 +1,21 @@
+services:
+  embedding:
+    build: .
+    container_name: local-bge-m3
+    restart: unless-stopped
+    environment:
+      EMBEDDING_MODEL_PATH: /models/bge-m3
+      EMBEDDING_MODEL_NAME: BAAI/bge-m3
+      EMBEDDING_API_KEY: ${EMBEDDING_API_KEY:?copy .env.example to .env and set a private key}
+      EMBEDDING_MAX_BATCH_SIZE: ${EMBEDDING_MAX_BATCH_SIZE:-4}
+      EMBEDDING_MAX_INPUT_CHARS: ${EMBEDDING_MAX_INPUT_CHARS:-12000}
+    ports:
+      - "127.0.0.1:8001:8000"
+    volumes:
+      - ./models/bge-m3:/models/bge-m3:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 120s
